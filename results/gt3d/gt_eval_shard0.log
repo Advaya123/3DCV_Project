@@ -1,0 +1,204 @@
+Fetching 18 files:   0%|          | 0/18 [00:00<?, ?it/s]Fetching 18 files: 100%|██████████| 18/18 [00:00<00:00, 860.68it/s]
+/tmp/lhm-env/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/tmp/lhm-env/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+SMPL-X candidates: ['SMPLX_NEUTRAL.npz']
+[1/48] gt_mgn_125611487366942 (GT_mgn): scan 49802 verts, height 1.72 m
+/tmp/lhm-env/lib/python3.10/site-packages/insightface/utils/transform.py:68: FutureWarning: `rcond` parameter will change to the default of machine precision times ``max(M, N)`` where M and N are the input matrix dimensions.
+To use the future default and silence this warning we advise to pass `rcond=None`, to keep using the old, explicitly pass `rcond=-1`.
+  P = np.linalg.lstsq(X_homo, Y)[0].T # Affine matrix. 3 x 4
+/tmp/lhm/s2/gt_common.py:296: UserWarning: Plan failed with a cudnnException: CUDNN_BACKEND_EXECUTION_PLAN_DESCRIPTOR: cudnnFinalize Descriptor Failed cudnn_status: CUDNN_STATUS_NOT_SUPPORTED (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:919.)
+  f = lambda z: tnf.conv2d(z, k, padding=win // 2, groups=3)
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.2 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.1 mm
+    align: scale 0.995, rms 2.9 cm, two-way 1.4 cm | 87 s
+[2/48] gt_mgn_125611494278283 (GT_mgn): scan 40419 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.2 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.2 mm
+    align: scale 1.037, rms 4.1 cm, two-way 1.4 cm | 84 s
+[3/48] gt_mgn_125611494541823 (GT_mgn): scan 176401 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.3 mm
+    align: scale 0.990, rms 2.8 cm, two-way 1.4 cm | 85 s
+[4/48] gt_mgn_125611494878291 (GT_mgn): scan 45783 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.9 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.1 mm
+    align: scale 0.974, rms 3.0 cm, two-way 1.2 cm | 85 s
+[5/48] gt_mgn_125611495295645 (GT_mgn): scan 40348 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.1 mm
+    align: scale 0.998, rms 2.5 cm, two-way 1.2 cm | 86 s
+[6/48] gt_mgn_125611497202608 (GT_mgn): scan 42621 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.9 mm
+    align: scale 0.967, rms 2.6 cm, two-way 1.4 cm | 86 s
+[7/48] gt_mgn_125611497726117 (GT_mgn): scan 42057 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.1 mm
+    align: scale 1.036, rms 3.7 cm, two-way 1.2 cm | 86 s
+[8/48] gt_mgn_125611497894418 (GT_mgn): scan 194484 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.6 mm
+    align: scale 1.075, rms 4.9 cm, two-way 1.6 cm | 87 s
+[9/48] gt_mgn_125611498683621 (GT_mgn): scan 43959 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.3 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.4 mm
+    align: scale 0.898, rms 2.4 cm, two-way 1.2 cm | 76 s
+[10/48] gt_mgn_125611499020318 (GT_mgn): scan 43838 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.0 mm
+    align: scale 0.972, rms 2.5 cm, two-way 1.3 cm | 84 s
+[11/48] gt_mgn_125611499115817 (GT_mgn): scan 40715 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.2 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 13.9 mm
+    align: scale 0.984, rms 2.5 cm, two-way 1.3 cm | 86 s
+[12/48] gt_mgn_125611499279708 (GT_mgn): scan 170626 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.7 mm
+    align: scale 0.975, rms 2.5 cm, two-way 1.2 cm | 85 s
+[13/48] gt_mgn_125611499386915 (GT_mgn): scan 45409 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.4 mm
+    align: scale 0.980, rms 2.3 cm, two-way 1.2 cm | 83 s
+[14/48] gt_mgn_125611499892472 (GT_mgn): scan 40849 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.7 mm
+    align: scale 0.972, rms 2.7 cm, two-way 1.4 cm | 84 s
+[15/48] gt_mgn_125611500511320 (GT_mgn): scan 177921 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.9 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.4 mm
+    align: scale 1.088, rms 3.9 cm, two-way 1.3 cm | 85 s
+[16/48] gt_mgn_125611500511555 (GT_mgn): scan 149063 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.3 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.1 mm
+    align: scale 1.018, rms 2.3 cm, two-way 1.3 cm | 85 s
+[17/48] gt_mgn_125611500934379 (GT_mgn): scan 145786 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.2 mm
+    align: scale 1.055, rms 3.9 cm, two-way 1.4 cm | 83 s
+[18/48] gt_mgn_125611501359321 (GT_mgn): scan 188095 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.2 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.6 mm
+    align: scale 0.964, rms 2.2 cm, two-way 1.2 cm | 85 s
+[19/48] gt_mgn_125611502466480 (GT_mgn): scan 187004 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.8 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.6 mm
+    align: scale 0.996, rms 2.9 cm, two-way 1.3 cm | 85 s
+[20/48] gt_mgn_125611502992247 (GT_mgn): scan 156494 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.8 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.5 mm
+    align: scale 1.002, rms 2.3 cm, two-way 1.3 cm | 87 s
+[21/48] gt_mgn_125611504119483 (GT_mgn): scan 164761 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.0 mm
+    align: scale 1.011, rms 2.9 cm, two-way 1.4 cm | 87 s
+[22/48] gt_mgn_125611504306885 (GT_mgn): scan 172082 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.7 mm
+    align: scale 0.994, rms 2.6 cm, two-way 1.2 cm | 87 s
+[23/48] gt_mgn_125611505075984 (GT_mgn): scan 157261 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.4 mm
+    align: scale 1.067, rms 4.4 cm, two-way 1.4 cm | 89 s
+[24/48] gt_mgn_125611505346631 (GT_mgn): scan 160373 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.1 mm
+    align: scale 0.966, rms 3.1 cm, two-way 1.4 cm | 88 s
+[25/48] gt_mgn_125611505678248 (GT_mgn): scan 186604 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.2 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.7 mm
+    align: scale 0.962, rms 2.1 cm, two-way 1.0 cm | 87 s
+[26/48] gt_mgn_125611508622317 (GT_mgn): scan 172800 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.5 mm
+    align: scale 0.979, rms 2.5 cm, two-way 1.2 cm | 81 s
+[27/48] gt_mgn_125611508867050 (GT_mgn): scan 169062 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 3.2 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 17.7 mm
+    align: scale 1.042, rms 3.3 cm, two-way 1.8 cm | 86 s
+[28/48] gt_mgn_125611509036389 (GT_mgn): scan 151482 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.4 mm
+    align: scale 1.000, rms 2.4 cm, two-way 1.1 cm | 86 s
+[29/48] gt_mgn_125611509653225 (GT_mgn): scan 176357 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.8 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.0 mm
+    align: scale 0.958, rms 2.4 cm, two-way 1.2 cm | 86 s
+[30/48] gt_mgn_125611510257431 (GT_mgn): scan 182041 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.4 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.7 mm
+    align: scale 0.977, rms 2.9 cm, two-way 1.5 cm | 89 s
+[31/48] gt_mgn_125611510599246 (GT_mgn): scan 189397 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.5 mm
+    align: scale 0.973, rms 2.6 cm, two-way 1.5 cm | 87 s
+[32/48] gt_mgn_125611511989228 (GT_mgn): scan 175082 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.1 mm
+    align: scale 1.088, rms 4.1 cm, two-way 1.6 cm | 86 s
+[33/48] gt_mgn_125611512177165 (GT_mgn): scan 162583 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.4 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.6 mm
+    align: scale 0.992, rms 2.8 cm, two-way 1.4 cm | 87 s
+[34/48] gt_mgn_125611512332646 (GT_mgn): scan 177818 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.2 mm
+    align: scale 0.968, rms 2.3 cm, two-way 1.1 cm | 89 s
+[35/48] gt_mgn_125611512607128 (GT_mgn): scan 181326 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.4 mm
+    align: scale 1.001, rms 2.3 cm, two-way 1.1 cm | 87 s
+[36/48] gt_mgn_125611512859115 (GT_mgn): scan 170092 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.5 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.0 mm
+    align: scale 0.991, rms 2.5 cm, two-way 1.2 cm | 87 s
+[37/48] gt_mgn_125611514481529 (GT_mgn): scan 177840 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.3 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 13.8 mm
+    align: scale 1.018, rms 2.4 cm, two-way 1.2 cm | 88 s
+[38/48] gt_mgn_125611514929278 (GT_mgn): scan 161806 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.3 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.3 mm
+    align: scale 0.985, rms 2.2 cm, two-way 1.2 cm | 89 s
+[39/48] gt_mgn_125611515860795 (GT_mgn): scan 183025 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.2 mm
+    align: scale 1.068, rms 4.0 cm, two-way 1.4 cm | 79 s
+[40/48] gt_mgn_125611517160595 (GT_mgn): scan 183507 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.3 mm
+    align: scale 0.969, rms 2.4 cm, two-way 1.2 cm | 80 s
+[41/48] gt_mgn_125611517160658 (GT_mgn): scan 171737 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.9 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.1 mm
+    align: scale 0.967, rms 2.4 cm, two-way 1.1 cm | 80 s
+[42/48] gt_mgn_125611517437650 (GT_mgn): scan 27554 verts, height 1.60 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.3 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.9 mm
+    align: scale 0.908, rms 3.1 cm, two-way 1.3 cm | 48 s
+[43/48] gt_mgn_125611517851461 (GT_mgn): scan 191996 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.1 mm
+    align: scale 0.990, rms 2.4 cm, two-way 1.2 cm | 85 s
+[44/48] gt_mgn_125611517948766 (GT_mgn): scan 175931 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 3.0 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.5 mm
+    align: scale 0.991, rms 2.5 cm, two-way 1.2 cm | 85 s
+[45/48] gt_mgn_125611519590101 (GT_mgn): scan 171716 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.4 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.2 mm
+    align: scale 1.008, rms 2.9 cm, two-way 1.4 cm | 84 s
+[46/48] gt_mgn_125611520543211 (GT_mgn): scan 193618 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.1 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 16.3 mm
+    align: scale 1.002, rms 2.9 cm, two-way 1.6 cm | 86 s
+[47/48] gt_mgn_125611520973931 (GT_mgn): scan 178103 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 2.2 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 14.9 mm
+    align: scale 1.039, rms 3.1 cm, two-way 1.3 cm | 80 s
+[48/48] gt_mgn_125611521914479 (GT_mgn): scan 180085 verts, height 1.72 m
+    SMPL-X SMPLX_NEUTRAL.npz, rotvec order A: |our LBS - Multi-HMR v3d| = 1.9 mm
+    canonical -> SMPL-X T-pose (rigid): median two-way distance 15.3 mm
+    align: scale 0.978, rms 2.4 cm, two-way 1.3 cm | 84 s
+48 subjects evaluated in 4052 s (shard 0/2)
