@@ -1,0 +1,345 @@
+% PS1 report: Monocular 3D Human Uplifting (Stage 1, Track A, Track B)
+% Compile with pdfLaTeX (e.g. Overleaf). Put the five images in figs/ or next to this file.
+% References are in the thebibliography block at the end (no .bib file or BibTeX run needed).
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=2cm,right=2cm,top=1.8cm,bottom=1.9cm]{geometry}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx}
+\usepackage{caption,subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{multicol}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\graphicspath{{figs/}{./}}
+
+% ---------- layout
+\linespread{1.03}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\captionsetup[sub]{font=small,skip=2pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\allowdisplaybreaks
+\renewcommand{\arraystretch}{1.15}
+\makeatletter
+\g@addto@macro\normalsize{%
+  \setlength\abovedisplayskip{6pt plus 2pt minus 2pt}\setlength\belowdisplayskip{6pt plus 2pt minus 2pt}%
+  \setlength\abovedisplayshortskip{3pt plus 2pt}\setlength\belowdisplayshortskip{4pt plus 2pt}}
+\makeatother
+
+% ---------- references (numeric, sorted and compressed: [3,5-7])
+\setlength{\bibsep}{1.5pt plus 0.5pt}
+\renewcommand{\bibfont}{\footnotesize}
+\renewcommand{\bibsection}{}
+
+% ---------- notation
+\definecolor{oursbg}{RGB}{228,238,252}
+\newcommand{\ours}{\rowcolor{oursbg}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Hs}{\mathcal{H}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\Rend}{\mathcal{R}}
+\newcommand{\dc}{\Delta\bm{c}}
+\newcommand{\dmu}{\Delta\bm{\mu}}
+
+\begin{document}
+
+% ======================================================================= title
+\begin{center}
+{\Large\bfseries Monocular 3D Human Uplifting:\\[3pt] Face Identity and Garment Layers on LHM Gaussian Avatars}\\[8pt]
+Advaya Bhardwaj (BT2024231) \quad$\cdot$\quad Sindhoor Ganapathi Hegde (BT2024014)\\[2pt]
+3D Computer Vision, Semester 5 \quad$\cdot$\quad Problem Statement 1 (Stage 1, Track A, Track B)\\[2pt]
+{\small Code and Kaggle notebooks: \url{https://github.com/Advaya123/3DCV_Project}}
+\end{center}
+\vspace{2pt}
+
+{\small\textbf{Abstract.}
+We reproduce LHM-MINI, which turns one photo into a 3D Gaussian avatar, on a free 16\,GB Kaggle T4 (Stage 1), and improve it on two PS1 tracks without any training data.
+\textbf{Track A} refines the head with a multi-view identity loss, made robust by expectation over transformations (EOT), a photometric anchor and a graph total-variation (TV) prior against colour speckle.
+\textbf{Track B} splits the fused avatar into body and garment layers by visibility-aware label lifting, harmonic completion and a penetration push-out.
+Scored with networks not used in training, identity similarity to a held-out photo rises from 0.13 to 0.70 (28 people) and to ground-truth scans at unseen viewpoints from 0.30 to 0.50 (96 scans); garment penetration falls from 10.2\,\% to 0.017\,\%.\par}
+
+% ======================================================================= 1
+\section{Introduction}
+PS1 asks for a clothed 3D human from a single image (Stage 1) and an improvement on at least one track (Stage 2).
+Our baseline, LHM~\cite{qiu2025lhm}, predicts in seconds a canonical (T-pose) avatar of $N\approx 20$k 3D Gaussians~\cite{kerbl2023gaussian} $\G=\{(\bm\mu_i,\bm q_i,\bm s_i,\alpha_i,\bm c_i)\}_{i=1}^{N}$ (centre, rotation, scale, opacity, colour), rendered differentiably~\cite{ye2025gsplat} as $\Rend(\G,\pi)$ for a camera $\pi$.
+It has the two weaknesses PS1 targets: faces are smooth and lose identity away from the frontal view (Track A), and skin and clothes form one fused surface, so a garment cannot be removed or edited (Track B).
+
+\textbf{Contributions.}
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Track A:} test-time multi-view identity refinement of the head, with EOT and a photometric anchor.
+\item \textbf{A graph-TV prior} on the colour residual that suppresses speckle at a negligible identity cost.
+\item \textbf{Track B:} training-free garment layering by visibility-aware label lifting, completion and push-out.
+\item \textbf{Evaluation:} a 3D ground-truth protocol with independent scorers and hidden-surface metrics.
+\end{enumerate}
+Identity losses~\cite{genova2018unsupervised} and EOT~\cite{athalye2018synthesizing} are known; new here are their use to refine a feed-forward \emph{full-body} Gaussian avatar at test time, a residual TV prior that controls their speckle, and training-free layering of a fused avatar.
+
+% ======================================================================= 2
+\section{Stage 1: baseline, data and compute}
+\label{sec:base}
+\textbf{Data.} \emph{28 real people}: 20 from DeepFashion-MultiModal~\cite{jiang2022text2human}, whose front photo is the input and whose side photo is held out for scoring, plus the 8 example photos shipped with LHM. \emph{96 real textured scans} with garment labels from the MGN digital wardrobe~\cite{bhatnagar2019mgn}, each rendered to one frontal input photo. Nothing is trained on either set.
+
+\textbf{Baseline.} LHM-MINI runs end to end on one Kaggle T4 within the 16\,GB limit, with a peak VRAM of 14.5\,GB; all final experiments took about 9 T4 GPU-hours (Table~\ref{tab:compute}). All methods start from its output and are compared with it on the same people.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}XC{2.7cm}C{2.4cm}C{3.0cm}@{}}
+\toprule
+stage (one Kaggle T4, 16\,GB) & time per person & peak VRAM & GPU time (28 people) \\
+\midrule
+Stage 1: LHM-MINI inference & 17\,s & 14.5\,GB & 8\,min \\
+Track A: head refinement, 250 steps (with TV prior) & 14.7\,s (19\,s) & 0.7\,GB & 7\,min (9\,min) \\
+Track B: lifting, completion and push-out & 20.5\,s & 3.4\,GB & 10\,min \\
+\midrule
+all final runs (all ablations, both test sets, 3D scoring) & \multicolumn{3}{c}{$\approx 9$ T4 GPU-hours in total} \\
+\bottomrule
+\end{tabularx}
+\caption{Compute. LHM's peak is from nvidia-smi (with CUDA context), Track A and B peaks are PyTorch allocations. The total includes scoring the 96 scans (2.3 GPU-hours), not installation (30\,min). Rendering at 512\,px: 510\,FPS (20k Gaussians), 353\,FPS after densification (34k).}
+\label{tab:compute}
+\end{table}
+
+% ======================================================================= 3
+\section{Method}
+\subsection{Track A: multi-view identity refinement of the head}
+\label{sec:A}
+\textbf{Parametrisation.} Let $\Hs$ be the head Gaussians (the top 17\,\% of body height). We split each into four smaller children (volume-preserving densification), freeze everything else, and optimise colour and position residuals:
+\begin{equation}
+\bm c_i' = \operatorname{clip}(\bm c_i+\dc_i,\,0,\,1),\qquad \bm\mu_i'=\bm\mu_i+\dmu_i,\qquad i\in\Hs .
+\end{equation}
+
+\textbf{Objective.} With $\phi$ a frozen ArcFace~\cite{deng2019arcface} network, $I_c$ the aligned input face and $\bm e=\mathrm{normalise}(\phi(I_c)+\phi(\mathrm{flip}\,I_c))$ the identity target, we minimise
+\begin{align}
+\mathcal L &= w_{\mathrm{id}}\mathcal L_{\mathrm{id}} + w_{\mathrm{ph}}\mathcal L_{\mathrm{ph}}
+ + \frac{w_c}{|\Hs|}\sum_{i\in\Hs}\|\dc_i\|^2 + \frac{w_\mu}{|\Hs|}\sum_{i\in\Hs}\frac{\|\dmu_i\|^2}{(\varepsilon H_b)^2} + w_{\mathrm{tv}}\mathcal L_{\mathrm{TV}}, \label{eq:L}\\
+\mathcal L_{\mathrm{id}} &= \mathbb E_{\pi\sim\mathcal U(\Pi),\,t\sim\mathcal T}\Big[1-\cos\big(\bm e,\ \phi\big(t(A_\pi\,\Rend(\G',\pi))\big)\big)\Big],\qquad \Pi=\{0^\circ,\pm15^\circ,\pm30^\circ\}, \label{eq:id}\\
+\mathcal L_{\mathrm{ph}} &= \frac{1}{\|m\|_1}\big\| m\odot\big(g_\sigma * A_{*}\Rend(\G',\pi_*) - g_\sigma * I_c\big)\big\|_1 . \label{eq:ph}
+\end{align}
+Eq.~\ref{eq:id} is the brief's identity loss over yaws $\Pi$ and random transformations $t\sim\mathcal T$ (\emph{EOT}~\cite{athalye2018synthesizing}: pose and alignment jitter, background, brightness, contrast, blur), with 4 sampled pairs $(\pi,t)$ per step; without EOT the optimiser finds adversarial textures that fool $\phi$ on one pixel grid. $A_\pi$ aligns the render to ArcFace's five-point template. The anchor (Eq.~\ref{eq:ph}) matches the blurred face ($\sigma=1$\,px) to the photo inside the face mask $m$, at the photo's pose $\pi_*$; the quadratic terms keep the result near LHM ($\varepsilon H_b=0.5\,\%$ of body height). Settings: $w_{\mathrm{id}}=1$, $w_{\mathrm{ph}}=2$, $w_c=5$, $w_\mu=1$; 250 Adam steps at 512\,px.
+
+\textbf{Graph-TV colour prior.} The identity loss can also be lowered by fine colour speckle that recognisers respond to but people do not perceive as identity. On the $k$-nearest-neighbour graph $\E$ ($k=8$) of head-Gaussian centres, we split each residual difference $\bm d_{ij}=\dc_i-\dc_j$ into luminance $y_{ij}=\tfrac13\bm 1^{\top}\bm d_{ij}$ and chroma $\bm k_{ij}=\bm d_{ij}-y_{ij}\bm 1$, and add
+\begin{equation}
+\mathcal L_{\mathrm{TV}}=\frac{1}{|\E|}\sum_{(i,j)\in\E}\Big(\sqrt{3y_{ij}^2+\lambda_k\|\bm k_{ij}\|^2+\delta^2}-\delta\Big),\qquad \lambda_k=4,\ \ \delta=0.01,\ \ w_{\mathrm{tv}}\in\{1,4\}. \label{eq:tv}
+\end{equation}
+Since $3y_{ij}^2+\lambda_k\|\bm k_{ij}\|^2=\bm d_{ij}^{\top}\mathbf W\bm d_{ij}$ with $\mathbf W=\mathbf P+\lambda_k(\mathbf I-\mathbf P)$ and $\mathbf P=\tfrac13\bm 1\bm 1^{\top}$, each term tends to $\|\mathbf W^{1/2}\bm d_{ij}\|$ for $\|\bm d_{ij}\|\gg\delta$: $\mathcal L_{\mathrm{TV}}$ is a \emph{weighted} vectorial total variation~\cite{rudin1992nonlinear,blomgren1998color} on the graph. Its cost grows with the \emph{number} of edges a change crosses, so coherent edits (brows, lips, shading) are cheap and speckle is expensive: on a synthetic hemisphere (20k points), random chroma noise costs $200\times$ more than one luminance edge of equal RMS. $\lambda_k>1$ penalises chroma, which natural faces lack at fine scales. It acts on the residual only, so LHM's texture is not smoothed. \emph{Ours-robust} instead restricts $\dc$ to a graph low-pass subspace, with low-resolution EOT.
+
+\subsection{Track B: garment layers on the Gaussian avatar}
+\label{sec:B}
+\textbf{Visibility-aware label lifting.} We render $V=20$ views around the avatar at 768\,px and parse each with a SegFormer~\cite{xie2021segformer} clothes parser trained on ATR~\cite{liang2015deep}, giving class probabilities $S_v$. A Gaussian votes only where it is visible:
+\begin{equation}
+\mathrm{vis}_i(v)=\mathbf 1\big[z_i(v)\le D_v(u_i(v))+\tau\big],\qquad
+\bm p_i\propto\sum_{v=1}^{V}\mathrm{vis}_i(v)\,S_v\big(u_i(v)\big),
+\end{equation}
+where $u_i(v)$ and $z_i(v)$ are its projection and depth, $D_v$ is the opacity-weighted depth of the splats, and $\tau=1\,\%$ of body height absorbs splat thickness. Unseen Gaussians inherit their neighbours' labels, labels are smoothed with colour-aware weights, each Gaussian takes its most probable layer (body, upper, lower), and garment fragments under 5\,\% of the largest are relabelled.
+
+\textbf{Body completion.} To fill the hole a removed garment leaves, each garment Gaussian spawns a body Gaussian 1.4\,cm beneath it (along its normal), coloured by the \emph{harmonic} extension~\cite{zhu2003semi} of visible skin colours $\hat{\bm c}$ on the 8-NN graph $N(\cdot)$ of skin and body points:
+\begin{equation}
+\bm c_i=\hat{\bm c}_i\ \ (i\in\text{skin}),\qquad \bm c_i=\frac{1}{|N(i)|}\sum_{j\in N(i)}\bm c_j\ \ (i\notin\text{skin}),\qquad\text{i.e.}\ \ \big((\mathbf I-\mathbf A)\bm c\big)_i=0\ \ (i\notin\text{skin}),
+\end{equation}
+with $\mathbf A$ the row-normalised adjacency (random-walk graph Laplace equation), solved by 300 Jacobi steps from the median skin colour. Unseen garment regions (17\,\%, e.g.\ armpits) are recoloured likewise from its seen part.
+
+\textbf{Penetration push-out.} With $b(g)$ the nearest body Gaussian and $\bm n_{b}$ its normal, $s_g=(\bm\mu_g-\bm\mu_{b(g)})^{\top}\bm n_{b(g)}$ is a signed distance; a penetrating garment Gaussian ($s_g<0$) moves to $\bm\mu_g+\max(0,\kappa-s_g)\,\bm n_{b(g)}$, with $\kappa=0.2\,\%$ of body height. The result is three layers (body, upper, lower) that can be rendered, edited or swapped independently.
+
+% ======================================================================= 4
+\section{Evaluation protocol}
+\label{sec:eval}
+\textbf{Independent scorers.} As PS1 requires, a signal used in training is scored with a different model. Track A trains with ArcFace (WebFace4M~\cite{zhu2021webface260m}) and is scored with AdaFace~\cite{kim2022adaface} (WebFace12M), ArcFace-R50 and MobileFaceNet~\cite{chen2018mobilefacenets}; Track B labels with the ATR parser and is scored with the independent FASHN parser~\cite{fashnparser}. Results are means over people, with paired bootstrap 95\,\% confidence intervals (CIs).
+
+\textbf{Without 3D ground truth} (28 people): identity at the training yaws, at the unseen $\pm45^\circ$ and against the held-out photo; landmark error (NME) and LPIPS~\cite{zhang2018unreasonable} at the input view; garment IoU at 6 held-out views; penetration. A network-free \emph{speckle index} is the fine-scale chroma over luminance of face $F$ in CIELAB (real photos: 0.16, scans: 0.20):
+\begin{equation}
+\mathrm{SI}(F)=\frac{\operatorname{RMS}\big(\|(F-g_2*F)_{a,b}\|\big)}{\operatorname{RMS}\big((F-g_2*F)_{L}\big)} .
+\end{equation}
+
+\textbf{With 3D ground truth} (96 MGN scans). MGN is the only free dataset we found with real textured clothed scans and garment labels (NoW~\cite{sanyal2019learning} is face-only, CAPE~\cite{ma2020learning} untextured, 4D-Dress~\cite{wang20244ddress} licence-restricted). We pose the avatar with LHM's own SMPL-X~\cite{pavlakos2019expressive} estimate (Multi-HMR~\cite{baradel2024multihmr}) by linear blend skinning and align it to the scan by one bounded-scale similarity transform (trimmed ICP, shared by all methods; median residual 1.3\,cm). We follow the ICON/ECON~\cite{xiu2022icon,xiu2023econ} body protocol (Chamfer, point-to-surface (P2S), normal error, silhouette IoU) and a NoW-style head protocol (head P2S; PSNR and LPIPS against scan renders; identity at 11 head views, \emph{unseen} meaning $|\text{yaw}|\ge45^\circ$ or pitch $\pm20^\circ$). Garments get per-garment IoU against the scans' labels, on the whole scan and on its \emph{hidden} 56\,\% (unseen by the input camera), and per-garment Chamfer.
+
+% ======================================================================= 5
+\section{Results}
+\subsection{Track A versus the baseline}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}X*{6}{C{1.55cm}}@{}}
+\toprule
+& \multicolumn{3}{c}{identity (AdaFace) $\uparrow$} & \multicolumn{3}{c}{face at the input view} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+28 real people & training yaws & unseen $\pm45^\circ$ & held-out photo & NME $\downarrow$ & LPIPS $\downarrow$ & speckle $\downarrow$ \\
+\midrule
+LHM-MINI baseline (Stage 1) & 0.199 & 0.136 & 0.132 & 0.040 & 0.136 & 0.193 \\
+\ours \textbf{Ours-base} & \textbf{0.849} & \textbf{0.652} & \textbf{0.699} & 0.031 & 0.106 & 0.275 \\
+\quad without identity loss (anchor only) & 0.501 & 0.253 & 0.364 & 0.024 & 0.051 & 0.187 \\
+\quad without anchor and EOT & 0.755 & 0.499 & 0.596 & 0.039 & 0.157 & 0.285 \\
+\quad without anchor & 0.836 & 0.653 & 0.690 & 0.038 & 0.153 & 0.281 \\
+\quad without head densification & 0.822 & 0.617 & 0.671 & 0.032 & 0.131 & 0.269 \\
+\quad without position offsets & 0.763 & 0.526 & 0.607 & 0.038 & 0.141 & 0.341 \\
+\quad frontal view only & 0.677 & 0.351 & 0.452 & 0.030 & 0.099 & 0.262 \\
+Ours-robust (graph low-pass) & 0.711 & 0.509 & 0.565 & 0.036 & 0.125 & 0.224 \\
+\midrule
+\emph{two real photos of the same person} & \multicolumn{3}{c}{\emph{0.815}} & & & \emph{0.163} \\
+\bottomrule
+\end{tabularx}
+\caption{Track A ablations on 28 real people (held-out photo: 20 people). Each indented row changes one part of Ours-base. ArcFace-R50 agrees (held-out photo: 0.124 $\to$ 0.689). Ours-base $-$ baseline on the held-out photo: $+0.567$ (95\,\% CI excludes 0).}
+\label{tab:A}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_identity_vs_yaw_2panel.png}
+\caption{Identity vs.\ yaw. (a) Against the input photo, 28 people (shaded: training yaws). (b) Against renders of the ground-truth scans, 96 people. The refinement beats the baseline at every yaw, and the TV prior leaves identity practically unchanged.}
+\label{fig:yaw}
+\end{figure}
+
+\textbf{Every component contributes} (Table~\ref{tab:A}). The identity loss gives most of the gain; EOT adds $+0.09$ (held-out photo); the anchor lowers NME and LPIPS; densification and position offsets add detail. Optimising only the frontal view loses 58\,\% of the gain at unseen yaws, so the multi-view loss carries identity across viewpoints (Fig.~\ref{fig:yaw}a).
+
+\textbf{The gain is not an adversarial artefact.} It survives a blur stronger than any seen in training (held-out photo: 0.18 $\to$ 0.60) and a recogniser with a different architecture (MobileFaceNet: 0.20 $\to$ 0.63; real-photo pairs: 0.76). Its cost is colour speckle: the hard low-pass removes most of it but loses 0.13 identity, motivating the TV prior.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}X*{6}{C{1.6cm}}@{}}
+\toprule
+& \multicolumn{4}{c}{head geometry and appearance} & \multicolumn{2}{c}{unseen-view identity $\uparrow$} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+96 MGN scans & P2S (mm) $\downarrow$ & PSNR (dB) $\uparrow$ & LPIPS $\downarrow$ & speckle $\downarrow$ & AdaFace & ArcFace \\
+\midrule
+LHM-MINI baseline (Stage 1) & 13.0 & 14.62 & 0.390 & 0.267 & 0.297 & 0.311 \\
+Ours-base & 12.3 & 13.45 & 0.407 & 0.371 & 0.496 & 0.493 \\
+Ours-TV ($w_{\mathrm{tv}}=1$) & 12.4 & 13.46 & 0.403 & 0.335 & 0.495 & 0.493 \\
+\ours \textbf{Ours-TV} ($w_{\mathrm{tv}}=4$) & 12.4 & 13.47 & 0.400 & 0.302 & 0.492 & 0.493 \\
+\midrule
+$\Delta$ Ours-base $-$ baseline & $-0.6$ & $-1.17$ & $+0.017$ & $+0.104$ & $+0.199$ & $+0.182$ \\
+$\Delta$ Ours-TV ($w_{\mathrm{tv}}=4$) $-$ Ours-base & $0.0$ & $+0.01$ & $-0.007$ & $-0.069$ & $-0.004$ & $0.000$ \\
+\bottomrule
+\end{tabularx}
+\caption{Track A against 3D ground truth (unseen views and both recognisers never used in training). First $\Delta$ row: all 95\,\% CIs exclude 0; second: speckle and LPIPS improve significantly, identity changes by at most 0.004. Scans' own speckle: 0.200. Baseline body accuracy (shared by all rows; Track A edits only the head): Chamfer 1.87\,cm, P2S 2.11\,cm, normal error $30.7^\circ$, silhouette IoU 0.863 (input view) and 0.843 (other views).}
+\label{tab:Agt}
+\end{table}
+
+\textbf{Against 3D ground truth} (Table~\ref{tab:Agt}), the refinement raises identity agreement with the scans at viewpoints never used in training from 0.30 to 0.50, for every one of the 96 people, with both recognisers and at every yaw (Fig.~\ref{fig:yaw}b). Head geometry improves slightly (P2S 13.0 $\to$ 12.3\,mm).
+
+\textbf{The TV prior works as intended.} At $w_{\mathrm{tv}}=4$ it removes two thirds of the added speckle for every person; identity changes by at most 0.004 and LPIPS improves (Fig.~\ref{fig:qual}b). The $-1.2$\,dB head PSNR is not due to speckle (removing it gains 0.01\,dB): the face moves towards the photo's identity, away from the scan's blurred face.
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[b]{0.535\textwidth}\centering
+\includegraphics[height=3.5cm]{trackA_qualitative.jpg}
+\caption{Real photos; rows: LHM-MINI, Ours-base, Ours-robust.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.445\textwidth}\centering
+\includegraphics[height=3.5cm]{fig_tv_qualitative.jpg}
+\caption{MGN scans; rows: scan, LHM-MINI, base, TV.}
+\end{subfigure}
+\caption{Track A qualitative results (input in the first column of (a); yaw $-60^\circ$, $0^\circ$, $+60^\circ$ in (b)). The refinement recovers identity cues (eyes, brows, jaw, skin tone) at new viewpoints but adds colour speckle; the hard low-pass trades it for blotches (a), while the TV prior removes most of it and keeps the identity edits (b).}
+\label{fig:qual}
+\end{figure}
+
+\subsection{Track B versus the baseline}
+The baseline has no layers, so we compare with labelling from the input photo alone (\emph{front only}).
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}X*{6}{C{1.45cm}}@{}}
+\toprule
+& \multicolumn{2}{c}{28 real people} & \multicolumn{4}{c}{96 MGN scans} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+garment-label IoU $\uparrow$ & upper & lower & upper & lower & upper, hidden & lower, hidden \\
+\midrule
+front only (parse the input photo) & 0.772 & 0.558 & 0.884 & 0.856 & 0.874 & 0.836 \\
+multi-view lifting, no smoothing & 0.795 & 0.577 & 0.894 & 0.879 & 0.890 & 0.873 \\
+\quad + colour-aware smoothing & 0.793 & 0.575 & 0.894 & 0.879 & 0.889 & 0.873 \\
+\ours \textbf{Ours} (+ stray removal) & 0.792 & 0.574 & 0.894 & 0.879 & 0.890 & 0.873 \\
+\midrule
+$\Delta$ Ours $-$ front only & $+0.021$ & $+0.017$ & $+0.011$ & $+0.024$ & $+0.016$ & $+0.037$ \\
+\emph{agreement of two 2D parsers} & \emph{0.768} & \emph{0.538} & & & & \\
+\bottomrule
+\end{tabularx}
+\caption{Track B garment labels. 28 people: IoU at 6 held-out views against the independent FASHN parser. 96 scans: IoU against ground-truth labels (\emph{hidden}: the 56\,\% of the surface the input camera does not see). 95\,\% CIs of $\Delta$ exclude 0 for every scan column and include 0 for the parser.}
+\label{tab:B}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[c]{0.28\textwidth}\centering
+\includegraphics[width=\textwidth]{trackB_layers_3.jpg}
+\caption{Avatar, labels, body, garments, edit.}
+\end{subfigure}\hfill
+\begin{subfigure}[c]{0.69\textwidth}\centering
+\includegraphics[width=\textwidth]{fig_gt_garments_strip.jpg}
+\caption{Three scans from behind: ground truth, front only, ours.}
+\end{subfigure}
+\caption{Track B qualitative results. Front-only labelling gets wrong what the photo does not show (back of the thighs, neck); multi-view lifting fixes it.}
+\label{fig:B}
+\end{figure}
+
+\textbf{Layer quality and component ablations} (28 people). Without the push-out, 10.2\,\% of garment Gaussians lie inside the body layer (the metric is not zero by construction); with it, \textbf{0.017\,\%} (PS1 target: below 1\,\%). Body completion raises coverage under a removed garment from 11\,\% to 94\,\%. Re-compositing the layers reproduces the avatar at held-out views (33.5\,dB PSNR); the pipeline also works on Track-A-refined avatars (0.05\,\% penetration).
+
+\textbf{Label accuracy} (Table~\ref{tab:B}, Fig.~\ref{fig:B}). Multi-view lifting beats front-only labelling everywhere. Against the scans' labels the gain is $1.5\times$ larger on the hidden surface (lower: $+0.037$), where layers must be inferred, and garment Chamfer falls (lower 2.14 $\to$ 2.07\,cm, 95\,\% CI of $\Delta$ $[-0.12,-0.04]$; upper 1.94 $\to$ 1.91\,cm). Under the independent parser the gain is not significant, but our labels agree with it better than two 2D parsers do with each other. Smoothing does not raise IoU; we keep it for cleaner boundaries.
+
+% ======================================================================= 6
+\section{Conclusion and limitations}
+\begin{itemize}
+\item \textbf{Versus the baseline:} identity $+0.57$ on held-out photos and $+0.20$ at unseen scan views; editable garment layers that the baseline lacks, with 0.017\,\% penetration.
+\item \textbf{Colour:} with the TV prior, faces are still more speckled than the scans (0.30 vs.\ 0.20); a learned face-texture space could help. MGN blurs faces, so real-face identity rests on the held-out photos.
+\item \textbf{Body under garments:} the completed body sits 1.4\,cm inside the garment, so it is too wide under loose clothes; a fitted SMPL-X body would be truer. Penetration is measured against our own body layer.
+\end{itemize}
+
+% ======================================================================= 7
+\section{Team contributions}
+The work was split equally; both members chose the problem, designed the evaluation and wrote the report.
+\begin{itemize}
+\item \textbf{Advaya Bhardwaj (BT2024231):} Stage 1 baseline on Kaggle (LHM-MINI set-up, CUDA fix, compute profiling); Track A identity refinement (identity loss, EOT, anchor, densification) and its ablations; graph-TV prior.
+\item \textbf{Sindhoor Ganapathi Hegde (BT2024014):} Track B garment layers (lifting, completion, push-out) and ablations; FASHN scoring; 3D ground-truth benchmark on MGN (posing, alignment, body, head and garment metrics).
+\end{itemize}
+
+% ======================================================================= references
+\section*{References}
+\begin{multicols}{2}
+\begin{thebibliography}{99}
+\bibitem{qiu2025lhm} L.~Qiu et al. LHM: Large animatable human reconstruction model from a single image in seconds. \emph{ICCV}, 2025.
+\bibitem{kerbl2023gaussian} B.~Kerbl et al. 3D Gaussian splatting for real-time radiance field rendering. \emph{ACM TOG}, 42(4), 2023.
+\bibitem{ye2025gsplat} V.~Ye et al. gsplat: An open-source library for Gaussian splatting. \emph{JMLR}, 26(34), 2025.
+\bibitem{genova2018unsupervised} K.~Genova et al. Unsupervised training for 3D morphable model regression. \emph{CVPR}, 2018.
+\bibitem{athalye2018synthesizing} A.~Athalye et al. Synthesizing robust adversarial examples. \emph{ICML}, 2018.
+\bibitem{jiang2022text2human} Y.~Jiang et al. Text2Human: Text-driven controllable human image generation. \emph{ACM TOG}, 41(4), 2022.
+\bibitem{bhatnagar2019mgn} B.~L. Bhatnagar et al. Multi-Garment Net: Learning to dress 3D people from images. \emph{ICCV}, 2019.
+\bibitem{deng2019arcface} J.~Deng et al. ArcFace: Additive angular margin loss for deep face recognition. \emph{CVPR}, 2019.
+\bibitem{rudin1992nonlinear} L.~I. Rudin et al. Nonlinear total variation based noise removal algorithms. \emph{Physica D}, 60, 1992.
+\bibitem{blomgren1998color} P.~Blomgren and T.~F. Chan. Color TV: Total variation methods for restoration of vector-valued images. \emph{IEEE TIP}, 7(3), 1998.
+\bibitem{xie2021segformer} E.~Xie et al. SegFormer: Simple and efficient design for semantic segmentation with transformers. \emph{NeurIPS}, 2021.
+\bibitem{liang2015deep} X.~Liang et al. Deep human parsing with active template regression. \emph{IEEE TPAMI}, 37(12), 2015.
+\bibitem{zhu2003semi} X.~Zhu et al. Semi-supervised learning using Gaussian fields and harmonic functions. \emph{ICML}, 2003.
+\bibitem{zhu2021webface260m} Z.~Zhu et al. WebFace260M: A benchmark unveiling the power of million-scale deep face recognition. \emph{CVPR}, 2021.
+\bibitem{kim2022adaface} M.~Kim et al. AdaFace: Quality adaptive margin for face recognition. \emph{CVPR}, 2022.
+\bibitem{chen2018mobilefacenets} S.~Chen et al. MobileFaceNets: Efficient CNNs for accurate real-time face verification on mobile devices. \emph{CCBR}, 2018.
+\bibitem{fashnparser} FASHN AI. FASHN Human Parser (SegFormer-B4). \url{https://huggingface.co/fashn-ai/fashn-human-parser}.
+\bibitem{zhang2018unreasonable} R.~Zhang et al. The unreasonable effectiveness of deep features as a perceptual metric. \emph{CVPR}, 2018.
+\bibitem{sanyal2019learning} S.~Sanyal et al. Learning to regress 3D face shape and expression from an image without 3D supervision. \emph{CVPR}, 2019.
+\bibitem{ma2020learning} Q.~Ma et al. Learning to dress 3D people in generative clothing. \emph{CVPR}, 2020.
+\bibitem{wang20244ddress} W.~Wang et al. 4D-DRESS: A 4D dataset of real-world human clothing with semantic annotations. \emph{CVPR}, 2024.
+\bibitem{pavlakos2019expressive} G.~Pavlakos et al. Expressive body capture: 3D hands, face, and body from a single image. \emph{CVPR}, 2019.
+\bibitem{baradel2024multihmr} F.~Baradel et al. Multi-HMR: Multi-person whole-body human mesh recovery in a single shot. \emph{ECCV}, 2024.
+\bibitem{xiu2022icon} Y.~Xiu et al. ICON: Implicit clothed humans obtained from normals. \emph{CVPR}, 2022.
+\bibitem{xiu2023econ} Y.~Xiu et al. ECON: Explicit clothed humans optimized via normal integration. \emph{CVPR}, 2023.
+\end{thebibliography}
+\end{multicols}
+
+\end{document}
