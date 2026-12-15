@@ -1,0 +1,1 @@
+LHM wall time 480 s for 28 photos (includes model loading once per run)

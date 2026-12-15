@@ -1,0 +1,4 @@
+Peak GPU memory during LHM-MINI inference (nvidia-smi, MiB, includes CUDA context):
+gpu
+0    14475
+1        3
